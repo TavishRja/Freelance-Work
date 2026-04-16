@@ -23,7 +23,7 @@ const revealObserver = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
+        entry.target.classList.add("active");
         revealObserver.unobserve(entry.target);
       }
     });
@@ -32,6 +32,13 @@ const revealObserver = new IntersectionObserver(
     threshold: 0.15,
   }
 );
+
+// Safety fallback (ensures nothing stays hidden)
+window.addEventListener("load", () => {
+  document.querySelectorAll(".reveal").forEach((el) => {
+    el.classList.add("active");
+  });
+});
 
 revealItems.forEach((item) => revealObserver.observe(item));
 
@@ -87,3 +94,18 @@ if (lightbox && lightboxImage && lightboxClose) {
     }
   });
 }
+
+
+const videos = document.querySelectorAll("video");
+
+const videoObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    const video = entry.target;
+
+    if (!entry.isIntersecting) {
+      video.pause();
+    }
+  });
+}, { threshold: 0.5 });
+
+videos.forEach(video => videoObserver.observe(video));
